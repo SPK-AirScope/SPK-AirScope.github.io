@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Swissport AirScope</title>
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Swissport AirScope">
+<meta property="og:title" content="Swissport AirScope · 월간 항공보안·산업 동향">
+<meta property="og:description" content="스위스포트코리아 임직원용 월간 항공보안·산업 동향 인포그래픽 사보">
+<meta name="claude:search" content="Swissport Korea 사내 월간 항공보안·산업 동향 인포그래픽 사보 AirScope. 카테고리 탭으로 기사 카드를 걸러 보고, 출처 링크 칩에서 원문 기사로 이동하며, 상단 플레이어로 오디오 요약을 듣습니다. 짙은 네이비 바탕에 오렌지 강조색, 현장 점검 체크리스트와 토의 질문 섹션이 있는 매거진형 페이지입니다.">
+<!-- ============================================================
+     AirScope 템플릿 엔진 (index.html)
+     내용은 issue.js 에만 있습니다. 매달 issue.js 와 오디오만 교체하세요.
+     ============================================================ -->
+<!-- Tailwind: 개발용 CDN 대신 같은 폴더의 tw.css(엔진 전체 클래스 사전 빌드, 2026-12-18). 엔진 클래스를 바꾸면 _qa/README의 tw.css 재빌드 -->
+<link rel="stylesheet" href="tw.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/scrollama@3.2.0/build/scrollama.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/countup.js@2.8.0/dist/countUp.umd.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--accent:#FB923C;--accent-fill:#C2410C}
+  html{scroll-behavior:smooth;overflow-x:clip}
+  body{font-family:'Noto Sans KR',sans-serif;background:#0B132B;color:#F8FAFC;padding-top:calc(var(--navh,132px) + 16px);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip}
+  *{min-width:0}
+  section,.step{scroll-margin-top:calc(var(--navh,110px) + 64px)}
+  .hero-grad{background:linear-gradient(135deg,#002F6C 0%,#0F172A 55%,#1E3A8A 100%)}
+  .glass-dark{background:rgba(15,23,42,.72);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.08)}
+  .chart-wrap{position:relative;width:100%;height:210px}
+  .card-hover{transition:transform .25s,border-color .25s,box-shadow .25s,opacity .25s}
+  .card-hover:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 18px 32px -12px rgba(0,0,0,.45)}
+  .link-chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#93C5FD;background:rgba(30,58,138,.35);border:1px solid rgba(147,197,253,.25);padding:5px 10px;border-radius:999px;transition:all .2s;white-space:nowrap}
+  .link-chip:hover,.link-chip:focus-visible{background:rgba(37,99,235,.6);color:#fff;border-color:#60A5FA;outline:none}
+  .tip-card{position:fixed;z-index:9999;width:min(290px,calc(100vw - 24px));background:#0F172A;border:1px solid rgba(255,107,0,.45);border-radius:14px;padding:10px 12px;box-shadow:0 18px 36px rgba(0,0,0,.65);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .16s,transform .16s}
+  .tip-card.show{opacity:1;transform:none}
+  .tip-media{font-size:10px;font-weight:900;color:#FDBA74;display:block;margin-bottom:3px}
+  .tip-title{font-size:11.5px;font-weight:700;color:#fff;line-height:1.4;display:block}
+  .tip-hint{font-size:10px;color:#94A3B8;margin-top:4px;display:block}
+  .acc-body{max-height:0;overflow:hidden;opacity:0;transition:max-height .4s,opacity .3s,margin-top .3s}
+  .acc-body.open{max-height:900px;opacity:1;margin-top:12px}
+  .pulse-orange{width:8px;height:8px;border-radius:9999px;background:#FF6B00;animation:pulseRing 2s infinite}
+  @keyframes pulseRing{0%{box-shadow:0 0 0 0 rgba(255,107,0,.7)}70%{box-shadow:0 0 0 8px rgba(255,107,0,0)}100%{box-shadow:0 0 0 0 rgba(255,107,0,0)}}
+  .tab{min-height:40px;padding:0 16px;border-radius:999px;font-size:13px;font-weight:700;color:#CBD5E1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);white-space:nowrap;transition:all .2s}
+  .tab:hover{color:#fff;border-color:rgba(255,107,0,.5)}
+  .tab[aria-selected=true]{background:var(--accent-fill);border-color:var(--accent-fill);color:#fff}
+  .impact{border-left:3px solid var(--accent);background:rgba(255,255,255,.04)}
+  .chk{cursor:pointer;transition:all .2s}.chk[aria-checked=true]{background:#ECFDF5;border-color:#34D399}
+  .chk .box{width:22px;height:22px;border-radius:6px;border:2px solid #CBD5E1;display:inline-flex;align-items:center;justify-content:center;font-size:13px;color:#fff;flex:none}
+  .chk[aria-checked=true] .box{background:#10B981;border-color:#10B981}
+  .tab:focus-visible,button:focus-visible{outline:2px solid #FDBA74;outline-offset:2px}
+  .tab .n{font-size:11px;opacity:.75;margin-left:4px}
+  .mrail{position:sticky;top:var(--navh,96px);z-index:30;margin:0 -4px;padding:8px 4px;background:rgba(11,19,43,.92);backdrop-filter:blur(10px);border-radius:14px}
+  .mrail .in{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}.mrail .in::-webkit-scrollbar{display:none}
+  .mrail button{flex:none;scroll-snap-align:center;min-height:40px;min-width:48px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:800;color:#CBD5E1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);transition:all .2s}
+  .mrail button[aria-current=step]{background:var(--accent-fill);border-color:var(--accent-fill);color:#fff}
+  .mrail .bar{height:3px;background:rgba(255,255,255,.1);border-radius:3px;margin-top:8px;overflow:hidden}.mrail .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+  .scrolly .step{transition:opacity .35s,border-color .35s}
+  .scrolly.live .step.on{border-color:var(--accent);background:rgba(255,255,255,.08);box-shadow:0 0 0 1px var(--accent),0 18px 32px -16px rgba(0,0,0,.6)}
+  .bigm{font-size:clamp(56px,9vw,104px);font-weight:900;line-height:1;letter-spacing:-.04em}
+  .tabs{overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+  .is-hidden{display:none!important}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body class="antialiased selection:bg-orange-500 selection:text-white">
+
+<div id="floatingTip" class="tip-card" role="tooltip" aria-hidden="true">
+  <span class="tip-media" id="tipMedia"></span>
+  <span class="tip-title" id="tipTitle"></span>
+  <span class="tip-hint">클릭 시 새 창에서 기사 열기</span>
+</div>
+
+<!-- 상단 고정 바 + 오디오 브리핑 -->
+<nav class="fixed top-0 left-0 right-0 z-50 bg-[#0B132B]/90 backdrop-blur-lg border-b border-white/10">
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2">
+    <div class="flex items-center justify-between gap-2 min-w-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="bg-white px-2 py-1 rounded-lg flex items-center shrink-0">
+          <img id="logo" alt="Swissport Logo" class="h-6 sm:h-7 w-auto object-contain">
+        </div>
+        <div class="min-w-0">
+          <span class="text-[10px] font-bold tracking-widest text-slate-400 uppercase block leading-none">Swissport Korea</span>
+          <span class="text-sm sm:text-base font-black text-white tracking-tight leading-tight">AirScope <span class="text-orange-400" data-bind="monthLabel"></span></span>
+        </div>
+      </div>
+      <span class="md:hidden shrink-0 bg-gradient-to-r from-orange-500 to-amber-500 text-white text-[10px] font-black px-2.5 py-1 rounded-full tracking-wider" data-bind="badge"></span>
+    </div>
+    <div id="player" class="flex items-center gap-2.5 bg-white/5 border border-white/10 rounded-full px-3 py-1.5 w-full md:w-auto md:max-w-md min-w-0">
+      <button id="playBtn" type="button" aria-label="오디오 재생 또는 일시정지" class="w-8 h-8 rounded-full bg-[#FF6B00] hover:bg-orange-600 text-white flex items-center justify-center shrink-0 transition active:scale-95">
+        <svg id="playIcon" class="w-3.5 h-3.5 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="pauseIcon" class="w-3.5 h-3.5 fill-current hidden" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+      </button>
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-1.5"><span class="pulse-orange shrink-0"></span><span class="text-[9px] font-black uppercase tracking-wider text-orange-400 truncate">AI Briefing</span></div>
+        <p class="text-[11px] text-slate-200 font-semibold truncate" id="audioTitle"></p>
+      </div>
+      <div id="progressContainer" class="hidden sm:block w-20 h-1.5 bg-white/15 rounded-full overflow-hidden cursor-pointer shrink-0">
+        <div id="progressBar" class="h-full bg-[#FF6B00] w-0"></div>
+      </div>
+      <span id="currentTime" class="text-[10px] font-mono text-slate-400 shrink-0">0:00</span>
+      <audio id="podcastAudio" preload="none"></audio>
+    </div>
+    <div class="hidden md:flex items-center gap-2 shrink-0">
+      <span class="bg-white/5 border border-white/10 text-slate-300 text-[11px] font-bold px-3 py-1 rounded-full" data-bind="reportName"></span>
+      <span class="bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs font-black px-3 py-1 rounded-full tracking-wider" data-bind="badge"></span>
+    </div>
+  </div>
+</nav>
+
+<main class="max-w-6xl mx-auto px-3 sm:px-6 pb-16 space-y-8">
+  <header id="hero" class="hero-grad rounded-3xl p-5 sm:p-8 md:p-10 border border-white/10 shadow-2xl relative overflow-hidden">
+    <p class="text-slate-300 text-sm">AirScope 불러오는 중…</p>
+  </header>
+
+  <section id="archive" class="glass-dark rounded-3xl p-5 sm:p-8 space-y-5 is-hidden" aria-label="지난 호 다시 보기"></section>
+
+  <section id="news" aria-label="이달의 기사">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4">
+      <div>
+        <span class="text-[10px] font-black uppercase tracking-wider text-orange-400">Monthly Briefing</span>
+        <h2 class="text-xl sm:text-2xl font-black text-white mt-1">이달의 핵심 동향</h2>
+      </div>
+      <div id="tabs" class="tabs flex gap-2 -mx-3 px-3 sm:mx-0 sm:px-0" role="tablist" aria-label="카테고리"></div>
+    </div>
+    <div id="cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+  </section>
+
+  <section id="field" class="bg-white text-slate-900 rounded-3xl p-5 sm:p-8 shadow-2xl space-y-6"></section>
+
+  <section id="explore" class="glass-dark rounded-3xl p-5 sm:p-8 space-y-4 is-hidden"></section>
+
+  <footer id="footer" class="text-center text-[11px] text-slate-400 pt-4 border-t border-white/10 space-y-1"></footer>
+</main>
+
+<!-- ▼ 이번 달 데이터 -->
+<script src="issue.js"></script>
+
+<script>
+{
+  /* ---------- 색상 팔레트 (Tailwind 클래스를 완성형으로 둬야 CDN이 인식) ---------- */
+  const C = {
+    orange: {fill:'#C2410C', hex:'#FF6B00', txt:'text-orange-300', pill:'bg-orange-500/20 text-orange-300 border-orange-400/30', soft:'bg-orange-500/15 text-orange-300', box:'bg-orange-500/10 border-orange-400/20', lt:'text-orange-700', fg:'#FDBA74', bg1:'#EA580C', bg2:'#7C2D12', st:'#FB923C', sub:'#FED7AA'},
+    sky:    {fill:'#0369A1', hex:'#38BDF8', txt:'text-sky-300', pill:'bg-sky-500/20 text-sky-300 border-sky-400/30', soft:'bg-sky-500/15 text-sky-300', box:'bg-sky-500/10 border-sky-400/20', lt:'text-blue-700', fg:'#93C5FD', bg1:'#1E3A8A', bg2:'#0F172A', st:'#60A5FA', sub:'#BFDBFE'},
+    emerald:{fill:'#047857', hex:'#10B981', txt:'text-emerald-300', pill:'bg-emerald-500/20 text-emerald-300 border-emerald-400/30', soft:'bg-emerald-500/15 text-emerald-300', box:'bg-emerald-500/10 border-emerald-400/20', lt:'text-emerald-700', fg:'#6EE7B7', bg1:'#065F46', bg2:'#064E3B', st:'#34D399', sub:'#A7F3D0'},
+    indigo: {fill:'#4338CA', hex:'#818CF8', txt:'text-indigo-300', pill:'bg-indigo-500/20 text-indigo-300 border-indigo-400/30', soft:'bg-indigo-500/15 text-indigo-300', box:'bg-indigo-500/10 border-indigo-400/20', lt:'text-indigo-700', fg:'#A5B4FC', bg1:'#3730A3', bg2:'#1E1B4B', st:'#818CF8', sub:'#C7D2FE'},
+    teal:   {fill:'#0F766E', hex:'#2DD4BF', txt:'text-teal-300', pill:'bg-teal-500/20 text-teal-300 border-teal-400/30', soft:'bg-teal-500/15 text-teal-300', box:'bg-teal-500/10 border-teal-400/20', lt:'text-teal-700', fg:'#5EEAD4', bg1:'#115E59', bg2:'#042F2E', st:'#2DD4BF', sub:'#99F6E4'},
+    amber:  {fill:'#B45309', hex:'#F59E0B', txt:'text-amber-300', pill:'bg-amber-500/20 text-amber-300 border-amber-400/30', soft:'bg-amber-500/15 text-amber-300', box:'bg-amber-500/10 border-amber-400/20', lt:'text-amber-700', fg:'#FCD34D', bg1:'#B45309', bg2:'#451A03', st:'#FBBF24', sub:'#FDE68A'},
+    rose:   {fill:'#BE123C', hex:'#FB7185', txt:'text-rose-300', pill:'bg-rose-500/20 text-rose-300 border-rose-400/30', soft:'bg-rose-500/15 text-rose-300', box:'bg-rose-500/10 border-rose-400/20', lt:'text-rose-700', fg:'#FDA4AF', bg1:'#BE123C', bg2:'#4C0519', st:'#FB7185', sub:'#FECDD3'},
+    violet: {fill:'#6D28D9', hex:'#A78BFA', txt:'text-violet-300', pill:'bg-violet-500/20 text-violet-300 border-violet-400/30', soft:'bg-violet-500/15 text-violet-300', box:'bg-violet-500/10 border-violet-400/20', lt:'text-violet-700', fg:'#C4B5FD', bg1:'#5B21B6', bg2:'#2E1065', st:'#A78BFA', sub:'#DDD6FE'}
+  };
+  const col = k => C[k] || C.orange;
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  // **굵게** → 강조색 <strong>
+  const rich = (s, k) => esc(s).replace(/\*\*(.+?)\*\*/g, `<strong class="${col(k).txt}">$1</strong>`);
+  const $ = id => document.getElementById(id);
+  let bindChips = () => {};
+  const navEl = document.querySelector('body > nav');
+  const setNav = () => document.documentElement.style.setProperty('--navh', navEl.offsetHeight + 'px');
+  const navRO = new ResizeObserver(setNav); navRO.observe(navEl); setNav();
+
+  const D = window.AIRSCOPE_ISSUE;
+  let archiveStart = null;
+  if (!D) {
+    $('hero').innerHTML = '<p class="text-orange-300 font-bold">issue.js 를 불러오지 못했습니다. index.html 과 같은 폴더에 issue.js 가 있는지 확인해 주세요.</p>';
+  } else {
+    const M = D.meta || {};
+    if (M.accent) { document.documentElement.style.setProperty('--accent', col(M.accent).fg); document.documentElement.style.setProperty('--accent-fill', col(M.accent).fill); }
+    document.title = M.pageTitle || 'Swissport AirScope';
+    document.querySelectorAll('[data-bind]').forEach(el => el.textContent = M[el.dataset.bind] || '');
+    const logo = $('logo');
+    logo.onerror = () => { logo.outerHTML = '<span class="text-[#002F6C] font-black text-sm px-1">SWISSPORT</span>'; };
+    logo.src = M.logo || 'spkLogoNEW.jpg';
+
+    /* ---------- HERO ---------- */
+    const H = D.hero || {};
+    const title = (H.titleLines || []).map(line => line.map(p =>
+      typeof p === 'string' ? esc(p) : `<span class="${p.color === 'sky' ? 'text-sky-300' : col(p.color).txt.replace('300','400')}">${esc(p.hl)}</span>`
+    ).join('')).join('<br>');
+    const flow = (H.flow || []).map((f, i) => `
+      ${i ? `<div class="hidden sm:flex items-center shrink-0" aria-hidden="true" style="color:${col(f.color).fg}">→</div>` : ''}
+      <div class="flex-1 rounded-2xl p-3 text-center border" style="background:linear-gradient(135deg,${col(f.color).bg1}e6,${col(f.color).bg2}f2);border-color:${col(f.color).st}66">
+        <span class="inline-flex w-8 h-8 items-center justify-center rounded-full text-sm font-black" style="background:#ffffff26;color:${col(f.color).fg}">${String(i+1).padStart(2,'0')}</span>
+        <p class="text-[13px] font-extrabold text-white mt-2">${esc(f.title)}</p>
+        ${(f.lines||[]).map(l => `<p class="text-[11px] leading-snug" style="color:${col(f.color).sub}">${esc(l)}</p>`).join('')}
+        ${f.tag ? `<span class="inline-block mt-2 text-[10px] font-bold px-2 py-0.5 rounded-md bg-black/30" style="color:${col(f.color).fg}">${esc(f.tag)}</span>` : ''}
+      </div>`).join('');
+    $('hero').innerHTML = `
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center relative z-10">
+        <div class="lg:col-span-7 space-y-4">
+          ${H.eyebrow ? `<div class="inline-flex items-center gap-2 bg-white/10 border border-white/15 px-3 py-1 rounded-full text-[11px] font-bold text-orange-300"><span>✈️</span> ${esc(H.eyebrow)}</div>` : ''}
+          <h1 class="text-2xl sm:text-4xl md:text-[42px] font-black text-white leading-tight tracking-tight">${title}</h1>
+          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed max-w-2xl">${rich(H.summary,'orange')}</p>
+          ${(H.keywords||[]).length ? `<div class="flex flex-wrap gap-1.5" aria-label="핵심 키워드">${H.keywords.map(k => `<span class="text-[11px] font-bold text-slate-100 bg-white/10 border border-white/15 px-2.5 py-1 rounded-full">#${esc(k)}</span>`).join('')}</div>` : ''}
+        </div>
+        ${(H.flow||[]).length ? `
+        <div class="lg:col-span-5 bg-slate-950/60 border border-white/10 rounded-2xl p-4">
+          <div class="flex items-center justify-between text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-3"><span>Visual Flow</span><span class="text-orange-400">${esc(H.flowLabel)}</span></div>
+          <div class="flex flex-col sm:flex-row gap-2 items-stretch">${flow}</div>
+        </div>` : ''}
+      </div>
+      ${(H.kpis||[]).length ? `
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6 pt-6 border-t border-white/10 relative z-10">
+        ${H.kpis.map(k => `<div class="bg-white/5 border border-white/10 rounded-2xl p-3.5">
+          <span class="text-[10px] font-bold ${col(k.color).txt} block">${esc(k.label)}</span>
+          <span class="text-xl sm:text-2xl font-black text-white block mt-0.5 whitespace-nowrap" ${k.count ? `data-count='${esc(JSON.stringify(k.count))}'` : ''}>${esc(k.value)}</span>
+          <span class="text-[10px] text-slate-300">${esc(k.note)}</span></div>`).join('')}
+      </div>` : ''}`;
+
+    /* ---------- 연표 스크롤리텔링 (Scrollama) ---------- */
+    const AR = D.archive;
+    if (AR && (AR.months||[]).length) {
+      const box = $('archive'); box.classList.remove('is-hidden');
+      const ms = AR.months;
+      const chip = l => `<a href="${esc(l.url)}" target="_blank" rel="noopener" class="link-chip" data-media="${esc(l.media + (l.date ? ` (${l.date})` : ''))}" data-title="${esc(l.title)}">${esc(l.label || l.media)} ↗</a>`;
+      box.innerHTML = `<div>
+          <span class="text-[10px] font-black uppercase tracking-wider" style="color:var(--accent)">${esc(AR.eyebrow || 'Year in Review')}</span>
+          <h2 class="text-xl sm:text-2xl font-black text-white mt-1">${esc(AR.title || '지난 호 다시 보기')}</h2>
+          ${AR.subtitle ? `<p class="text-xs sm:text-sm text-slate-300 mt-1">${esc(AR.subtitle)}</p>` : ''}
+        </div>
+        <nav class="mrail" aria-label="월 바로가기"><div class="in">${ms.map((m, i) => `<button type="button" data-i="${i}">${esc(m.label)}</button>`).join('')}</div><div class="bar"><i id="mbar"></i></div></nav>
+        <div class="scrolly grid grid-cols-1 lg:grid-cols-12 gap-5" id="scrolly">
+          <aside class="hidden lg:block lg:col-span-4"><div class="sticky rounded-2xl p-6 bg-slate-950/60 border border-white/10" style="top:calc(var(--navh,96px) + 84px)">
+            <span class="text-[10px] font-black uppercase tracking-wider text-slate-400">2026</span>
+            <p class="bigm text-white mt-1" id="bigM">${esc(ms[0].label)}</p>
+            <p class="text-sm font-black mt-2" style="color:var(--accent)" id="bigTag">${esc(ms[0].tag)}</p>
+            <p class="text-xs text-slate-400 mt-1" id="bigType">${esc(ms[0].type || '')}</p>
+            <p class="text-[11px] text-slate-500 mt-6" id="bigN">1 / ${ms.length}</p>
+          </div></aside>
+          <ol class="lg:col-span-8 space-y-4">${ms.map((m, i) => `
+            <li class="step bg-white/5 border border-white/10 rounded-2xl p-4 sm:p-5 space-y-3" id="step-${i}" data-i="${i}">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="flex items-center gap-2"><span class="text-lg font-black text-white">${esc(m.label)}</span><span class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${col(m.color).pill}">${esc(m.tag)}</span></span>
+                <span class="text-[11px] text-slate-400 font-semibold">${esc(m.type || '')}</span>
+              </div>
+              <h3 class="text-base sm:text-lg font-black text-white leading-snug">${esc(m.headline)}</h3>
+              ${(m.points||[]).length ? `<ul class="hidden sm:block space-y-1 text-xs text-slate-300">${m.points.map(p => `<li class="flex gap-2"><span class="${col(m.color).txt} font-black">·</span><span>${rich(p, m.color)}</span></li>`).join('')}</ul>` : ''}
+              ${m.security ? `<div class="rounded-xl p-3 border ${col(m.color).box}"><span class="text-[10px] font-black uppercase tracking-wider ${col(m.color).txt}">그달의 항공보안 이슈</span><p class="text-xs sm:text-sm font-bold text-white mt-1 leading-relaxed">${rich(m.security, m.color)}</p></div>` : ''}
+              ${m.lesson ? `<div class="impact rounded-r-xl px-3 py-2.5"><span class="text-[10px] font-black uppercase tracking-wider" style="color:var(--accent)">지금 다시 새길 현장 교훈</span><p class="text-xs sm:text-sm text-white font-semibold mt-0.5 leading-relaxed">${rich(m.lesson, m.color)}</p></div>` : ''}
+              ${(m.url || (m.links||[]).length) ? `<div class="flex flex-wrap gap-1.5">${m.url ? chip({ url: m.url, media: 'AirScope ' + m.label + '호', title: m.headline, label: m.label + '호 다시 보기' }) : ''}${(m.links||[]).map(chip).join('')}</div>` : ''}
+            </li>`).join('')}</ol>
+        </div>`;
+      const rail = box.querySelector('.mrail .in'), btns = [...rail.querySelectorAll('button')];
+      const activate = i => {
+        btns.forEach((b, j) => j === i ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
+        document.querySelectorAll('#scrolly .step').forEach((st, j) => st.classList.toggle('on', j === i));
+        const b = btns[i]; rail.scrollTo({ left: b.offsetLeft - rail.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' });
+        $('mbar').style.width = `${(i + 1) / ms.length * 100}%`;
+        const m = ms[i]; $('bigM').textContent = m.label; $('bigTag').textContent = m.tag; $('bigType').textContent = m.type || ''; $('bigN').textContent = `${i + 1} / ${ms.length}`;
+      };
+      rail.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i;
+        $('step-' + i).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); activate(i); });
+      activate(0);
+      if (window.scrollama) {
+        $('scrolly').classList.add('live');
+        const sc = window.scrollama();
+        sc.setup({ step: '#scrolly .step', offset: 0.6 }).onStepEnter(({ index }) => activate(index));
+        addEventListener('resize', () => sc.resize());
+      }
+    }
+
+    /* ---------- 카드 블록 렌더러 ---------- */
+    const charts = [];
+    const block = (b, card, ci, bi) => {
+      const k = card.color;
+      switch (b.type) {
+        case 'text': return `<p class="text-xs text-slate-300 leading-relaxed">${rich(b.text, k)}</p>`;
+        case 'chart': {
+          const id = `chart-${ci}-${bi}`; charts.push({ id, b });
+          return `<div class="bg-slate-950/70 rounded-2xl p-3 border border-white/5"><div class="chart-wrap"><canvas id="${id}" role="img" aria-label="${esc((b.labels||[]).join(', '))}"></canvas></div></div>`;
+        }
+        case 'timeline': return `<div class="space-y-2 pt-1">${(b.items||[]).map(t => `
+          <div class="bg-white/5 border border-white/10 rounded-xl p-3 flex items-center gap-3">
+            <span class="text-xs font-black ${col(t.color||k).soft} px-2.5 py-1 rounded-lg shrink-0">${esc(t.date)}</span>
+            <div class="min-w-0"><p class="text-xs font-bold text-white">${esc(t.title)}</p><p class="text-[11px] text-slate-400">${esc(t.desc)}</p></div>
+          </div>`).join('')}</div>`;
+        case 'badges': return `<div class="grid grid-cols-3 gap-2 pt-1 text-center">${(b.items||[]).map(t => `
+          <div class="${col(k).box} border rounded-xl p-2.5"><span class="text-base block">${esc(t.icon)}</span><span class="text-[11px] font-bold text-white block mt-1">${esc(t.label)}</span></div>`).join('')}</div>`;
+        case 'list': return `<ul class="space-y-2 text-xs text-slate-300">${(b.items||[]).map(t => `
+          <li class="bg-white/5 rounded-xl p-2.5 border border-white/5">${t.label ? `<strong class="${col(t.color||k).txt}">${esc(t.label)}:</strong> ` : ''}${rich(t.text, t.color||k)}</li>`).join('')}</ul>`;
+        case 'stats': {
+          const n = (b.items||[]).length, three = n >= 3;
+          return `<div class="grid ${three ? 'grid-cols-3 gap-1.5 text-center' : 'grid-cols-2 gap-2'} pt-1">${(b.items||[]).map(t => three
+            ? `<div class="bg-white/5 rounded-xl p-2 border border-white/10"><span class="text-[10px] text-slate-400 block">${esc(t.label)}</span><span class="text-xs font-black ${col(t.color||k).txt}">${esc(t.value)}</span>${t.note ? `<span class="text-[10px] text-slate-500 block">${esc(t.note)}</span>` : ''}</div>`
+            : `<div class="bg-white/5 border border-white/10 rounded-xl p-2.5"><span class="text-[10px] ${col(t.color||k).txt} font-bold block">${esc(t.label)}</span><span class="text-base font-black text-white">${esc(t.value)}</span>${t.note ? `<span class="text-[10px] text-slate-400 block">${esc(t.note)}</span>` : ''}</div>`).join('')}</div>`;
+        }
+        default: return '';
+      }
+    };
+
+    const cards = D.cards || [];
+    $('cards').innerHTML = cards.map((c, ci) => `
+      <article class="glass-dark rounded-3xl p-5 card-hover flex flex-col justify-between" data-cat="${esc(c.category)}">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${col(c.color).pill}">${esc(c.tag)}</span>
+            <span class="text-[11px] text-slate-400 font-semibold">${esc(c.date)}</span>
+          </div>
+          <h3 class="text-lg font-black text-white leading-snug">${esc(c.title)}</h3>
+          ${(c.blocks||[]).map((b, bi) => block(b, c, ci, bi)).join('')}
+          ${c.impact ? `<div class="impact rounded-r-xl px-3 py-2.5"><span class="text-[10px] font-black uppercase tracking-wider block" style="color:var(--accent)">${esc(M.impactLabel || '지상조업·수속 현장 착안점')}</span><p class="text-xs text-white font-semibold leading-relaxed mt-0.5">${rich(c.impact, c.color)}</p></div>` : ''}
+        </div>
+        ${(c.links||[]).length ? `<div class="flex flex-wrap gap-1.5 pt-4 mt-4 border-t border-white/10">${c.links.map(l => `
+          <a href="${esc(l.url)}" target="_blank" rel="noopener" class="link-chip" data-media="${esc(l.media + (l.date ? ` (${l.date})` : ''))}" data-title="${esc(l.title)}">${esc(l.label || l.media)} ↗</a>`).join('')}</div>` : ''}
+      </article>`).join('');
+
+    /* ---------- 카테고리 탭 ---------- */
+    const cats = (D.categories || []).filter(cat => cards.some(c => c.category === cat.id));
+    if (cats.length > 1) {
+      const all = [{ id: 'all', label: '전체' }, ...cats];
+      $('tabs').innerHTML = all.map(t => {
+        const n = t.id === 'all' ? cards.length : cards.filter(c => c.category === t.id).length;
+        return `<button type="button" role="tab" class="tab" id="tab-${esc(t.id)}" data-cat="${esc(t.id)}" aria-selected="false">${esc(t.label)}<span class="n">${n}</span></button>`;
+      }).join('');
+      const pick = id => {
+        $('tabs').querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.cat === id)));
+        $('cards').querySelectorAll('article').forEach(a => a.classList.toggle('is-hidden', id !== 'all' && a.dataset.cat !== id));
+        try { sessionStorage.setItem('airscope-tab', id); } catch (e) {}
+      };
+      $('tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) pick(b.dataset.cat); });
+      $('tabs').addEventListener('keydown', e => {
+        if (!['ArrowLeft','ArrowRight'].includes(e.key)) return;
+        const list = [...$('tabs').querySelectorAll('.tab')], i = list.indexOf(document.activeElement);
+        if (i < 0) return;
+        const nx = list[(i + (e.key === 'ArrowRight' ? 1 : list.length - 1)) % list.length];
+        nx.focus(); pick(nx.dataset.cat);
+      });
+      let saved = 'all'; try { saved = sessionStorage.getItem('airscope-tab') || 'all'; } catch (e) {}
+      pick(all.some(t => t.id === saved) ? saved : 'all');
+    }
+
+    /* ---------- 현장 점검 / 토의 ---------- */
+    const F = D.field;
+    if (!F) $('field').classList.add('is-hidden');
+    else {
+      const ds = F.discussion || {};
+      $('field').innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-4">
+          <div><span class="text-[10px] font-black uppercase tracking-wider bg-blue-100 text-blue-800 px-2.5 py-1 rounded-full">Field Action Guide</span>
+          <h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-2">${esc(F.title)}</h2></div>
+          <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full self-start sm:self-auto">사내 교육 자료</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 ${(F.checks||[]).length % 3 === 0 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'} gap-3">
+          ${(F.checks||[]).map((c, i) => `<div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 ${F.checklist ? 'chk' : ''}" ${F.checklist ? `role="checkbox" tabindex="0" aria-checked="false" id="chk-${i}"` : ''}>
+            <span class="flex items-center justify-between gap-2"><span class="text-xs font-black ${col(c.color).lt}">CHECK ${String(i+1).padStart(2,'0')}</span>${F.checklist ? '<span class="box" aria-hidden="true"></span>' : ''}</span>
+            <h3 class="text-sm font-black text-slate-900 mt-1">${esc(c.title)}</h3>
+            <p class="text-xs text-slate-600 mt-1">${esc(c.text)}</p>
+            ${c.ref ? `<p class="text-[11px] text-slate-500 mt-2">근거: ${esc(c.ref)}</p>` : ''}</div>`).join('')}
+        </div>
+        ${F.checklist ? `<div class="flex items-center gap-3"><div class="flex-1 h-2.5 bg-slate-200 rounded-full overflow-hidden"><div id="chkBar" class="h-full bg-emerald-500 rounded-full" style="width:0%;transition:width .3s"></div></div><span id="chkTxt" class="text-xs font-black text-slate-700 shrink-0"></span></div>` : ''}
+        ${ds.question ? `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <div class="lg:col-span-5 bg-slate-900 text-white rounded-2xl p-5 flex flex-col justify-between">
+            <div><span class="text-[10px] font-black uppercase text-orange-400 tracking-wider">임직원 토의 질문</span>
+            <p class="text-sm font-bold text-white leading-relaxed mt-2">"${esc(ds.question)}"</p></div>
+            <p class="text-[11px] text-slate-400 mt-4">※ 사내 보안 교육 토의용</p>
+          </div>
+          <button type="button" id="principles" aria-expanded="false" class="lg:col-span-7 text-left bg-blue-50 border border-blue-200 rounded-2xl p-5">
+            <span class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-black uppercase text-blue-800 bg-blue-100 px-2.5 py-0.5 rounded-full">현장 권장 대응 지침 (클릭)</span>
+              <span class="text-xs font-bold text-blue-700" id="principlesLabel">${(ds.principles||[]).length}대 원칙 펼치기 ↓</span>
+            </span>
+            <span class="block text-sm sm:text-base font-black text-slate-900 mt-2.5 leading-snug">${esc(ds.answer)}</span>
+            <span class="acc-body block"><span class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-xs">
+              ${(ds.principles||[]).map((p, i) => `<span class="block bg-white rounded-xl p-3 border border-blue-200">
+                <span class="font-black ${col(p.color).lt} block">${i+1}. ${esc(p.title)}</span>
+                <span class="block text-slate-700 mt-1">${esc(p.text)}</span></span>`).join('')}
+            </span></span>
+          </button>
+        </div>` : ''}`;
+      if (F.checklist) {
+        const items = [...document.querySelectorAll('.chk')], key = `airscope-chk-${M.badge || ''}`;
+        let st = []; try { st = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) {}
+        const draw = () => { const n = items.filter(x => x.getAttribute('aria-checked') === 'true').length;
+          $('chkBar').style.width = `${n / items.length * 100}%`;
+          $('chkTxt').textContent = n === items.length ? `${n}/${items.length} 점검 완료` : `${n}/${items.length} 점검`;
+          try { localStorage.setItem(key, JSON.stringify(items.map(x => x.getAttribute('aria-checked') === 'true'))); } catch (e) {} };
+        items.forEach((x, i) => { if (st[i]) x.setAttribute('aria-checked', 'true');
+          const t = () => { const on = x.getAttribute('aria-checked') !== 'true'; x.setAttribute('aria-checked', String(on)); x.querySelector('.box').textContent = on ? '✓' : ''; draw(); };
+          x.querySelector('.box').textContent = st[i] ? '✓' : '';
+          x.addEventListener('click', t); x.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); t(); } }); });
+        draw();
+      }
+      const pb = $('principles');
+      if (pb) pb.addEventListener('click', () => {
+        const open = pb.querySelector('.acc-body').classList.toggle('open');
+        pb.setAttribute('aria-expanded', String(open));
+        $('principlesLabel').textContent = `${(ds.principles||[]).length}대 원칙 ${open ? '접기 ↑' : '펼치기 ↓'}`;
+      });
+    }
+
+    /* ---------- 추가 탐구 과제 (질문 + 추천 답변) ---------- */
+    const X = D.explore || [];
+    if (X.length) {
+      const ex = $('explore'); ex.classList.remove('is-hidden');
+      ex.innerHTML = `<div><span class="text-[10px] font-black uppercase tracking-wider text-orange-400">Think Further</span>
+        <h2 class="text-xl sm:text-2xl font-black text-white mt-1">추가 탐구 과제</h2></div>
+        <div class="grid grid-cols-1 md:grid-cols-${Math.min(X.length, 3)} gap-3">
+        ${X.map((q, i) => `<details class="bg-white/5 border border-white/10 rounded-2xl p-4 group">
+          <summary class="cursor-pointer list-none">
+            <span class="text-xs font-black text-orange-400 block">Q${i+1}</span>
+            <span class="text-sm font-bold text-white block mt-1 leading-relaxed">${esc(q.q)}</span>
+            <span class="text-[11px] font-bold text-sky-300 block mt-2 group-open:hidden">추천 답변 보기 ↓</span>
+          </summary>
+          <p class="text-xs text-slate-300 leading-relaxed mt-3 pt-3 border-t border-white/10">${rich(q.a,'sky')}</p>
+        </details>`).join('')}</div>`;
+    }
+
+    /* ---------- 푸터 (출처는 카드 링크에서 자동 수집) ---------- */
+    const media = [...new Set([...cards.flatMap(c => c.links||[]), ...((D.archive||{}).months||[]).flatMap(m => m.links||[])].map(l => l.media).filter(Boolean))];
+    $('footer').innerHTML = `<p class="font-bold text-slate-300">© ${esc(M.year)} SWISSPORT KOREA · AirScope ${esc(M.monthLabel)} 인포그래픽</p>
+      <p>발행처: ${esc(M.publisher || '스위스포트코리아 총무보안팀')}</p>
+      ${media.length ? `<p>출처: ${media.map(esc).join(', ')}</p>` : ''}
+      <p class="text-slate-400">${esc(M.notice || '본 사보는 임직원 항공보안 의식 제고 및 직무 교육을 위한 내부 배포용 웹 리포트입니다.')}</p>`;
+
+    /* ---------- 차트 ---------- */
+    if (window.Chart) charts.forEach(({ id, b }) => new Chart($(id), {
+      type: b.chartType || 'bar',
+      data: { labels: b.labels, datasets: [{ data: b.values, backgroundColor: (b.colors||[]).map(k => col(k).hex), borderRadius: 8, barThickness: 34 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,.08)' }, ticks: { color: '#CBD5E1', font: { size: 10 } } },
+                  x: { grid: { display: false }, ticks: { color: '#CBD5E1', font: { size: 10 } } } } }
+    }));
+
+    /* ---------- 기사 미리보기 툴팁 ---------- */
+    const tip = $('floatingTip'); let active = null;
+    const place = t => { const r = t.getBoundingClientRect(), tr = tip.getBoundingClientRect(), m = 12;
+      let left = Math.max(m, Math.min(r.left + r.width/2 - tr.width/2, innerWidth - tr.width - m));
+      let top = r.top - tr.height - 8; if (top < m + 70) top = r.bottom + 8;
+      tip.style.left = left + 'px'; tip.style.top = top + 'px'; };
+    const show = l => { $('tipMedia').textContent = l.dataset.media || ''; $('tipTitle').textContent = l.dataset.title || '';
+      tip.classList.add('show'); tip.setAttribute('aria-hidden','false'); active = l; place(l); };
+    const hide = () => { tip.classList.remove('show'); tip.setAttribute('aria-hidden','true'); active = null; };
+    bindChips = root => root.querySelectorAll('.link-chip').forEach(l => {
+      l.addEventListener('mouseenter', () => show(l)); l.addEventListener('focus', () => show(l));
+      l.addEventListener('mouseleave', hide); l.addEventListener('blur', hide);
+      l.addEventListener('click', e => { if (matchMedia('(hover: none)').matches && active !== l) { e.preventDefault(); show(l); } });
+    });
+    bindChips(document);
+    if (archiveStart) archiveStart();
+    addEventListener('scroll', () => active && place(active), { passive: true });
+    addEventListener('resize', () => active && place(active));
+
+    /* ---------- KPI 카운트업 (countUp.js) ---------- */
+    if (window.countUp && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const els = [...document.querySelectorAll('[data-count]')];
+      const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target);
+        try { const c = JSON.parse(e.target.dataset.count);
+          const cu = new countUp.CountUp(e.target, c.end, { startVal: 0, decimalPlaces: c.decimals || 0, prefix: c.prefix || '', suffix: c.suffix || '', duration: 1.6, separator: ',' });
+          if (!cu.error) cu.start(); } catch (err) {} }), { threshold: .4 });
+      els.forEach(el => io.observe(el));
+    }
+
+    /* ---------- 오디오 플레이어 ---------- */
+    const A = M.audio, audio = $('podcastAudio');
+    if (!A || !A.src) $('player').classList.add('is-hidden');
+    else {
+      audio.src = A.src; $('audioTitle').textContent = A.title || `${M.monthLabel} 핵심 요약`;
+      const pi = $('playIcon'), pa = $('pauseIcon'), set = p => { pi.classList.toggle('hidden', p); pa.classList.toggle('hidden', !p); };
+      $('playBtn').addEventListener('click', () => { if (audio.paused) audio.play().then(() => set(true)).catch(() => set(false)); else { audio.pause(); set(false); } });
+      audio.addEventListener('ended', () => set(false));
+      audio.addEventListener('timeupdate', () => { if (audio.duration > 0) {
+        $('progressBar').style.width = `${audio.currentTime / audio.duration * 100}%`;
+        const s = Math.floor(audio.currentTime); $('currentTime').textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; } });
+      $('progressContainer').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect();
+        if (audio.duration > 0) audio.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * audio.duration; });
+    }
+  }
+}
+</script>
+</body>
+</html>

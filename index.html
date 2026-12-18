@@ -1,13 +1,33 @@
 <!DOCTYPE html>
-<html>
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
     <title>Swissport Korea AirScope</title>
-    <meta http-equiv="refresh" content="0; url=./2026_03/index.html">
-    <script>window.location.href = "./2026_03/index.html";</script>
+    <script>
+    // 최신호 자동 연결: 이번 달부터 거꾸로 최대 24개월을 확인해, 실제로 게시된(200) 첫 YYYY_MM 폴더로 이동합니다.
+    // 새 호가 main에 병합되면 이 파일을 고치지 않아도 첫 화면이 그 호를 가리킵니다.
+    // 확인이 모두 실패하면 FALLBACK으로 이동합니다(새 호 PR에서 함께 갱신 권장).
+    (function () {
+        var FALLBACK = "2026_12";
+        var go = function (m) { window.location.replace("./" + m + "/index.html"); };
+        var d = new Date(), i = 0;
+        var next = function () {
+            if (i >= 24) return go(FALLBACK);
+            var t = new Date(d.getFullYear(), d.getMonth() - i, 1); i++;
+            var m = t.getFullYear() + "_" + String(t.getMonth() + 1).padStart(2, "0");
+            fetch("./" + m + "/index.html", { method: "HEAD", cache: "no-store" })
+                .then(function (r) { r.ok ? go(m) : next(); })
+                .catch(function () { go(FALLBACK); });
+        };
+        next();
+    })();
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url=./2026_12/index.html"></noscript>
 </head>
 <body style="background-color: #f4f4f4; text-align: center; padding-top: 50px; font-family: sans-serif;">
     <p>최신 AirScope로 이동 중입니다...</p>
-    <p><a href="./2026_03/index.html">자동으로 이동하지 않으면 여기를 클릭하세요.</a></p>
+    <p><a href="./2026_12/index.html">자동으로 이동하지 않으면 여기를 클릭하세요.</a></p>
 </body>
 </html>
