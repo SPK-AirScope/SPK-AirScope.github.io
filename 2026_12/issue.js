@@ -13,8 +13,8 @@ window.AIRSCOPE_ISSUE = {
     logo: "spkLogoNEW.jpg",
     accent: "rose",                       // 이달의 톤 컬러
     publisher: "스위스포트코리아 총무보안팀",
-    // 오디오가 준비되면: { src: "1.m4a", title: "12월호 연간 결산 요약" }  (null이면 플레이어 숨김)
-    audio: null
+    // 오디오 (null이면 플레이어 숨김)
+    audio: { src: "1.m4a", title: "12월호 연간 결산 요약" }
   },
 
   hero: {
